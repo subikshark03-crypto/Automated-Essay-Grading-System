@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Automated Essay Grading System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .score {
+      font-size: 18px;
+      margin: 10px 0;
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <h1>Automated Essay Grading System</h1>
+
+  <textarea id="essayInput" placeholder="Paste your essay here..."></textarea><br>
+  <button onclick="gradeEssay()">Grade Essay</button>
+
+  <div id="results" class="result" style="display:none;"></div>
+
+  <script>
+    function gradeEssay() {
+      const text = document.getElementById("essayInput").value.trim();
+      if (text.length < 50) {
+        alert("Essay too short! Please enter at least 50 characters.");
+        return;
+      }
+
+      // Tokenize words & sentences
+      const words = text.match(/\b\w+\b/g) || [];
+      const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+
+      const wordCount = words.length;
+      const sentenceCount = sentences.length;
+      const avgSentenceLength = (wordCount / sentenceCount).toFixed(2);
+
+      // Unique words (lexical diversity)
+      const uniqueWords = new Set(words.map(w => w.toLowerCase()));
+      const lexicalDiversity = (uniqueWords.size / wordCount).toFixed(2);
+
+      // Simple readability proxy
+      const avgWordLength = (words.join("").length / wordCount).toFixed(2);
+
+      // Scoring heuristics (0–100)
+      let contentScore = Math.min(100, (wordCount / 800) * 100);
+      let organizationScore = Math.max(0, 100 - Math.abs(avgSentenceLength - 20) * 2);
+      let grammarScore = Math.max(0, 100 - (text.match(/[^a-zA-Z0-9\s,.!?;:'"-]/g) || []).length * 2);
+      let styleScore = Math.min(100, lexicalDiversity * 150);
+      let mechanicsScore = Math.max(0, 100 - Math.abs(avgWordLength - 4.5) * 20);
+
+      // Overall score
+      const overall = ((contentScore + organizationScore + grammarScore + styleScore + mechanicsScore) / 5).toFixed(1);
+
+      // Display results
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.style.display = "block";
+      resultsDiv.innerHTML = `
+        <div class='score'><b>Content:</b> ${contentScore.toFixed(1)}/100</div>
+        <div class='score'><b>Organization:</b> ${organizationScore.toFixed(1)}/100</div>
+        <div class='score'><b>Grammar:</b> ${grammarScore.toFixed(1)}/100</div>
+        <div class='score'><b>Style:</b> ${styleScore.toFixed(1)}/100</div>
+        <div class='score'><b>Mechanics:</b> ${mechanicsScore.toFixed(1)}/100</div>
+        <hr>
+        <div class='score'><b>Overall Score:</b> ${overall}/100</div>
+        <p><b>Essay Stats:</b> ${wordCount} words, ${sentenceCount} sentences, Avg sentence length: ${avgSentenceLength}, Lexical Diversity: ${lexicalDiversity}, Avg word length: ${avgWordLength}</p>
+      `;
+    }
+  </script>
+</body>
+</html>
